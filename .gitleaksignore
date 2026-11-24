@@ -1,0 +1,10 @@
+# Findings gitleaks reports that are not secrets, one fingerprint each
+# (<commit>:<file>:<rule>:<line>), so a real finding elsewhere still fails.
+#
+# af8568e: the shared-key tests used 'k-0123456789abcdef', a fixture that
+# only looks like a key. The next commit replaced it with FIXTURE_KEY; the
+# history still carries the literal, which is why these stay listed.
+af8568ec2823c01e8fd0a4dc908457ec98b2382e:tests/test_backend_shared_key.py:generic-api-key:32
+af8568ec2823c01e8fd0a4dc908457ec98b2382e:tests/test_backend_shared_key.py:generic-api-key:44
+af8568ec2823c01e8fd0a4dc908457ec98b2382e:tests/test_backend_shared_key.py:generic-api-key:46
+af8568ec2823c01e8fd0a4dc908457ec98b2382e:tests/test_backend_shared_key.py:generic-api-key:52
