@@ -1,8 +1,8 @@
 # Build the API image under a dedicated, least-privilege identity.
 #
-#   gcloud builds submit <source-dir> --project finsignal-gcp-project \
+#   gcloud builds submit <source-dir> --project <project-id> \
 #     --config cloudbuild.yaml --substitutions _TAG=<git-sha7> \
-#     --service-account projects/finsignal-gcp-project/serviceAccounts/finsignal-build@finsignal-gcp-project.iam.gserviceaccount.com
+#     --service-account projects/<project-id>/serviceAccounts/finsignal-build@<project-id>.iam.gserviceaccount.com
 #
 # Why a config file and an explicit account: builds used to run as the default
 # compute service account, which holds roles/editor on the whole project, so
@@ -20,7 +20,7 @@ images:
   - "${_IMAGE}:${_TAG}"
 
 substitutions:
-  _IMAGE: asia-south1-docker.pkg.dev/finsignal-gcp-project/cloud-run-source-deploy/finsignal-api
+  _IMAGE: asia-south1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/finsignal-api
   _TAG: manual
 
 options:

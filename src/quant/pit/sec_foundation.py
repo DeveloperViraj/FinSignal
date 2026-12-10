@@ -30,7 +30,7 @@ SEC_BASE = "https://www.sec.gov/files/dera/data/financial-statement-data-sets"
 SEC_TICKERS_URL = "https://www.sec.gov/files/company_tickers_exchange.json"
 TAG_MAP_VERSION = "sec-core-facts-v2"
 FF_INDUSTRY_VERSION = "french-12-sic-2024-07"
-DEFAULT_USER_AGENT = "FinSignal-research research@finsignal.app"
+DEFAULT_USER_AGENT = "FinSignal Research (contact: research@finsignal.app)"
 REQUIRED_MEMBERS = {"sub.txt", "num.txt", "tag.txt", "pre.txt"}
 
 # Alternatives are ordered.  Context type is part of the mapping so instant and

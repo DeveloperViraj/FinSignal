@@ -22,10 +22,10 @@ every request throughout. The measurements:
 
 | endpoint | first request | warm |
 |---|---|---|
-| `finsignal-api.onrender.com/api/health` | **43.0s** | — |
-| `finsignal-api.onrender.com/api/quant/status` | — | 1.07s |
-| `finsignal-quant-inference.onrender.com/health` | **42.7s** | — |
-| `finsignal-opal.vercel.app/` | 1.14s | — |
+| `<backend>.onrender.com/api/health` | **43.0s** | — |
+| `<backend>.onrender.com/api/quant/status` | — | 1.07s |
+| `<inference-service>.onrender.com/health` | **42.7s** | — |
+| `<old-site>.vercel.app/` | 1.14s | — |
 
 ### Root cause chain
 
@@ -196,8 +196,8 @@ Expect `NO_MODEL`, `NOT_ARMED`, a ready health response, `BLOCKED`, and
 
 ## 4b. The backend's deployment is not in this repository
 
-`render.yaml` declares **one** service: `finsignal-quant-inference`. The
-backend that serves `/api/*` runs at `finsignal-api.onrender.com` and is not
+`render.yaml` declares **one** service: `<inference-service>`. The
+backend that serves `/api/*` runs at `<backend>.onrender.com` and is not
 declared anywhere in the repository.
 
 That service was created by hand in the Render dashboard, so its build command,
@@ -218,7 +218,7 @@ only there. Three consequences, all real:
 
 **This was deliberately not "fixed" by adding a service block to
 `render.yaml`.** Render blueprints match services by name, the existing service's
-name is not known from here (the URL slug is `finsignal-api`), and declaring
+name is not known from here (the URL slug is `<backend>`), and declaring
 a guess would create a **second, duplicate service** rather than adopting the
 existing one. That is a worse outcome than the documentation gap.
 
@@ -226,12 +226,12 @@ existing one. That is a worse outcome than the documentation gap.
 
 | | |
 |---|---|
-| Service | the one serving `finsignal-api.onrender.com` |
+| Service | the one serving `<backend>.onrender.com` |
 | Auto-Deploy | should be **On** for branch `main` |
 | Latest deploy | should be at or after commit `41a48f9` |
 | Build command | `pip install -r requirements.txt` |
 | Start command | must bind `$PORT`, e.g. `uvicorn api.index:app --host 0.0.0.0 --port $PORT` |
-| `QUANT_INFERENCE_URL` | `https://finsignal-quant-inference.onrender.com` |
+| `QUANT_INFERENCE_URL` | `https://<inference-service>.onrender.com` |
 
 Auto-deploy appears to be on (see point 2), so this should land without
 intervention. If `registry_available` is still absent an hour after
@@ -240,7 +240,7 @@ intervention. If `registry_available` is still absent an hour after
 Once it deploys, this is the check:
 
 ```bash
-curl -fsS https://finsignal-api.onrender.com/api/quant/status \
+curl -fsS https://<backend>.onrender.com/api/quant/status \
   | jq '{deployment_status, registry_available, total_entries}'
 ```
 

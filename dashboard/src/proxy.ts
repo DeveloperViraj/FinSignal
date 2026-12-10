@@ -23,6 +23,10 @@ const isPublic = createRouteMatcher([
   '/sign-up(.*)',
   '/sitemap.xml',
   '/robots.txt',
+  // The link-preview cards. Crawlers fetch them signed out; drawn from code,
+  // they have no file extension for the matcher below to skip.
+  '/opengraph-image(.*)',
+  '/twitter-image(.*)',
 ])
 
 /* The hash of the one inline script the app writes. Computed once per isolate. */

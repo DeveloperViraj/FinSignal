@@ -6,6 +6,32 @@ test that has been shown capable of failing.
 
 ## V15 — research platform (in progress)
 
+### Search the filings, and FinSignal's own links (2026-12-10)
+
+**Ask a company's filings a question.** The Filings tab gains a search over the company's newest 10-K
+and 10-Q. The documents come from EDGAR, are split at their "Item" headings (named by the form's own
+item titles, so a filer's running page header "PART II Item 7" neither splits nor renames a section),
+and are ranked by BM25 keyword relevance: free, keyless and repeatable. When `GROQ_API_KEY` or
+`DEEPSEEK_API_KEY` is set, the top passages go to the model and come back as sentences that each cite
+passages; a sentence citing nothing retrieved, or quoting a number no cited passage holds, is dropped
+and counted. Without a key the passages are the answer. The HTML goes through lxml as a stream of
+events, never a tree, so JPMorgan's 13 MB 10-K indexes in about a second without a large memory peak.
+`GET /api/company/{ticker}/filings/search`; tests in `tests/test_filings_search.py` (EDGAR and the
+model are fakes) and `dashboard/tests/filing-search.test.ts`.
+
+**This deployment's address and repository, not the upstream ones.** The README, the website's
+fallback site URL (metadata, robots, sitemap), the news fetcher's and every data vendor's user agent,
+the backend's default allowed origins and the deployment smoke test pointed at the upstream
+deployment's address; the footer, the Terms and the Privacy page linked the upstream repository; three
+offline SEC tools sent a personal email as their EDGAR contact. All now name
+`finsignal-opal.vercel.app`, `github.com/DeveloperViraj/FinSignal` and the same generic contact the
+live SEC adapter already used. The docs that recorded the upstream deployments (Cloud Run, Render,
+Vercel) keep their history with the hosts, projects and accounts replaced by placeholders. The
+link-preview card was a committed PNG that still showed the old address and the old headline; it is
+now drawn from code at build time (`app/opengraph-image.tsx`, the site's own Sora and Inter, cut to
+Latin and kept beside their licences), from `NEXT_PUBLIC_SITE_URL`, and its two routes are public so
+crawlers can fetch them.
+
 ### CPI across the missing October 2025 (2026-11-24)
 
 **The macro regime is computed again.** FRED has no October 2025 CPI (the 2025 federal shutdown), so
@@ -72,7 +98,7 @@ instant. Tests in `tests/test_quote_observation_integrity.py`.
 
 ### Nocturne redesign, upstream merge and hardening (2026-11-06)
 
-**Upstream work merged.** Everything from `the upstream repository` since the 2026-09-12 snapshot this
+**Upstream work merged.** Everything from the upstream repository since the 2026-09-12 snapshot this
 repository was built from — 238 commits on `main`, the `feat/tracker-alerts-paper` branch (tracker,
 alert engine, paper-order workflow, Graphite refinement) and `continuation/search-intent-quality`
 (broad sector search routing) — carried over under the FinSignal name. The research-literature branch

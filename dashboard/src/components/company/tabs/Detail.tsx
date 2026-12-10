@@ -4,6 +4,7 @@ import Link from 'next/link'
 
 import ChartPanel from '../ChartPanel'
 import Filings from '../Filings'
+import FilingSearch from '../FilingSearch'
 import MacroVisual from '../MacroVisual'
 import News from '../News'
 import OfficialRecord from '../OfficialRecord'
@@ -82,6 +83,7 @@ export function NewsTab({ analysis: a }: { analysis: Analysis }) {
 export function FilingsTab({ analysis: a }: { analysis: Analysis }) {
   return (
     <div className="cw-stack">
+      <FilingSearch symbol={a.ticker} />
       {a.filings && a.filings.filings.length ? (
         <Filings block={a.filings} />
       ) : (

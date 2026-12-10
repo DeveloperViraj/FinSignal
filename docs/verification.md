@@ -6,7 +6,7 @@ dishonest thing this system could do about itself.
 
 | Level | Meaning |
 |---|---|
-| **Live — production** | Executed against the real API on `finsignal-opal.vercel.app`; the parser has seen a genuine response |
+| **Live — production** | Executed against the real API on `<old-site>.vercel.app`; the parser has seen a genuine response |
 | **Live — local** | Executed against the real API in local development |
 | **Reachable, no usable data** | Vendor answered; the answer contained nothing the parser could use. **Not** the same as unconfigured |
 | **Not entitled** | Vendor answered with a permission boundary (403). The capability exists; the plan does not cover it |
@@ -21,7 +21,7 @@ dishonest thing this system could do about itself.
 > name the commit that is running today.
 
 Measured from one `/api/research/AAPL` call against
-`finsignal-api.onrender.com`, reading the provenance ledger's per-vendor
+`<backend>.onrender.com`, reading the provenance ledger's per-vendor
 roster. Production then ran commit `61c732e`.
 
 | Provider | Capabilities contributed | Status | Latency |

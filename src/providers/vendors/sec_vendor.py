@@ -232,6 +232,41 @@ class SECVendor(VendorClient):
                 break
         return out
 
+    # ── filing documents ─────────────────────────────────────────────────────
+    #: A 10-K's primary document runs to a few megabytes of HTML. Far past
+    #: that is not one document to hold in memory on a small instance.
+    MAX_DOCUMENT_BYTES = 25 * 1024 * 1024
+    DOCUMENT_TIMEOUT_SECONDS = 40.0
+
+    def get_document(self, url: str) -> bytes:
+        """The bytes of one filing document in EDGAR's archive, bounded in size.
+
+        Only archive URLs are fetched: the address comes from `get_filings`,
+        and refusing anything else keeps this from fetching arbitrary hosts if
+        a caller ever passes one through.
+        """
+        if not url.startswith(f"{self.WWW_BASE}/Archives/edgar/data/"):
+            raise VendorError(
+                "not an EDGAR archive document", transient=False, failure_class=FailureClass.PARSE,
+            )
+        headers = {**self._headers(),
+                   "Accept": "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5"}
+        limit = self.MAX_DOCUMENT_BYTES
+
+        def _fetch() -> bytes:
+            with self._session.get(url, headers=headers, timeout=20, stream=True) as response:
+                response.raise_for_status()
+                parts: list[bytes] = []
+                size = 0
+                for block in response.iter_content(65536):
+                    size += len(block)
+                    if size > limit:
+                        raise ValueError(f"document larger than {limit // (1024 * 1024)} MB")
+                    parts.append(block)
+                return b"".join(parts)
+
+        return self.timed_call(_fetch, operation="document", timeout=self.DOCUMENT_TIMEOUT_SECONDS)
+
     # ── XBRL company facts ───────────────────────────────────────────────────
     def get_xbrl_facts(self, symbol: str) -> dict[str, list[dict[str, Any]]]:
         """Selected US-GAAP concepts as clean annual series, newest first.
