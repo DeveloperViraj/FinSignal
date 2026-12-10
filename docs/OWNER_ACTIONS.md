@@ -9,10 +9,10 @@ No credential or contact detail has been invented to make any of them look finis
 
 - **FinSignal** is an evidence-driven equity research workbench. `README.md` describes the product; its
   guarantee is that a failure is never presented as an answer.
-- **Frontend:** Next.js on Vercel (project `finsignal`, root `dashboard`, production branch `main`,
+- **Frontend:** Next.js on Vercel (project `<vercel-project>`, root `dashboard`, production branch `main`,
   functions in `bom1`), served at `https://finsignal-opal.vercel.app`.
 - **Backend:** FastAPI on a **private** Google Cloud Run service, `finsignal-api-poc` (project
-  `finsignal-gcp-project`, `asia-south1`). The browser never reaches it: the frontend's server-side
+  `<gcp-project>`, `asia-south1`). The browser never reaches it: the frontend's server-side
   `/api/*` proxy signs each request with a Google identity token obtained from the Vercel OIDC token
   through Workload Identity Federation. A direct anonymous request is refused with `403`.
 - **Render** is a documented rollback target only; nothing in production depends on it.
@@ -36,14 +36,14 @@ TOKEN=$(gcloud auth print-identity-token)                             # Cloud Ru
 curl -s -H "X-Serverless-Authorization: Bearer $TOKEN" \
   https://finsignal-api-poc-saigcozo6q-el.a.run.app/api/health       #   "commit", "revision"
 gcloud run services describe finsignal-api-poc --region asia-south1 \
-  --project finsignal-gcp-project --format='value(spec.traffic[0].revisionName,spec.traffic[0].percent)'
+  --project <gcp-project> --format='value(spec.traffic[0].revisionName,spec.traffic[0].percent)'
 ```
 
 ### Rollback
 
 | Layer | How |
 |---|---|
-| Backend | `gcloud run services update-traffic finsignal-api-poc --region asia-south1 --project finsignal-gcp-project --to-revisions=<revision>=100`. Earlier revisions are kept, for example `finsignal-api-poc-release-3123224` and `finsignal-api-poc-release-dea3555` |
+| Backend | `gcloud run services update-traffic finsignal-api-poc --region asia-south1 --project <gcp-project> --to-revisions=<revision>=100`. Earlier revisions are kept, for example `finsignal-api-poc-release-3123224` and `finsignal-api-poc-release-dea3555` |
 | Frontend | Vercel dashboard, Deployments, "Instant Rollback" on an earlier production deployment |
 | Content-Security-Policy | Set `CSP_MODE=report-only` (or `off`) on the Vercel project and redeploy; no code change |
 
@@ -54,13 +54,13 @@ receives **no traffic** until you give it some. That is the safe order for every
 
 ```bash
 # 1. a new revision carrying the change, with no traffic and a tag to reach it
-gcloud run services update finsignal-api-poc --project finsignal-gcp-project --region asia-south1 \
+gcloud run services update finsignal-api-poc --project <gcp-project> --region asia-south1 \
   <the change, for example --update-env-vars 'NAME=value'> \
   --no-traffic --tag envchange --revision-suffix env-<yyyymmdd-hhmm>
 # 2. prove it before anyone uses it
 python3 scripts/smoke_cloud_run.py <the tagged URL it prints> <commit-prefix> finsignal-api-poc-env-<yyyymmdd-hhmm>
 # 3. move traffic (and keep the previous revision name for rollback)
-gcloud run services update-traffic finsignal-api-poc --project finsignal-gcp-project \
+gcloud run services update-traffic finsignal-api-poc --project <gcp-project> \
   --region asia-south1 --to-revisions=finsignal-api-poc-env-<yyyymmdd-hhmm>=100
 ```
 
@@ -93,7 +93,7 @@ healthy vendors (GNews, Marketaux, Tavily, Alpha Vantage). Nothing is hidden or 
 - **Provide a valid key** from newsapi.org (an account only you can open):
 
 ```bash
-printf '%s' '<the key>' | gcloud secrets versions add newsapi-key --project finsignal-gcp-project --data-file=-
+printf '%s' '<the key>' | gcloud secrets versions add newsapi-key --project <gcp-project> --data-file=-
 ```
 
   It prints `Created version [N]`. A secret is read when an instance starts, so release a new revision with

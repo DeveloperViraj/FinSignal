@@ -66,7 +66,7 @@ CIK identity; ticker windows dated by price data (capped at the 2025-05-09 cutof
 
 ## 7. Governance
 
-Holdout untouched (`SEALED`), every experiment manifest records `touched: false`. EXP-008 untouched. New experiments follow new-ID → preregister → push → gate → run. Every commit is authored and committed by `upstream-author <research@finsignal.app>` with no attribution trailers.
+Holdout untouched (`SEALED`), every experiment manifest records `touched: false`. EXP-008 untouched. New experiments follow new-ID → preregister → push → gate → run. Every commit is authored and committed by the upstream author, with no attribution trailers.
 
 ## 8. Tests
 

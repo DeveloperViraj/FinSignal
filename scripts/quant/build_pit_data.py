@@ -71,10 +71,10 @@ def main() -> int:
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     if args.command == "estimate":
-        result = estimate_download(user_agent=os.environ.get("SEC_USER_AGENT", "FinSignal-research research@finsignal.app"))
+        result = estimate_download(user_agent=os.environ.get("SEC_USER_AGENT", "FinSignal Research (contact: research@finsignal.app)"))
     elif args.command == "download-sec":
         result = download_sec(RAW_SEC, MANIFESTS / "sec_download_manifest.json", force=args.force,
-                              user_agent=os.environ.get("SEC_USER_AGENT", "FinSignal-research research@finsignal.app"))
+                              user_agent=os.environ.get("SEC_USER_AGENT", "FinSignal Research (contact: research@finsignal.app)"))
     elif args.command == "verify-sec":
         from src.quant.pit.sec_archive_audit import verify_archives
         result = verify_archives(RAW_SEC, MANIFESTS / "sec_download_manifest.json", check_source=not args.no_source_check)
@@ -116,10 +116,10 @@ def main() -> int:
     elif args.command == "build-alfred":
         result = download_alfred(RAW_ALFRED, MANIFESTS / "alfred_manifest.json")
     else:
-        estimate = estimate_download(user_agent=os.environ.get("SEC_USER_AGENT", "FinSignal-research research@finsignal.app"))
+        estimate = estimate_download(user_agent=os.environ.get("SEC_USER_AGENT", "FinSignal Research (contact: research@finsignal.app)"))
         print(json.dumps({"estimate": estimate}, indent=2), flush=True)
         download_sec(RAW_SEC, MANIFESTS / "sec_download_manifest.json", force=args.force,
-                     user_agent=os.environ.get("SEC_USER_AGENT", "FinSignal-research research@finsignal.app"))
+                     user_agent=os.environ.get("SEC_USER_AGENT", "FinSignal Research (contact: research@finsignal.app)"))
         build_all_fundamentals()
         build_master()
         alfred = download_alfred(RAW_ALFRED, MANIFESTS / "alfred_manifest.json")

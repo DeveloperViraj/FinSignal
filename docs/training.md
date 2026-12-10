@@ -292,7 +292,7 @@ provider fabric, no Dolt.
 
 ### Endpoints
 
-**Inference service** (`render.yaml` → `finsignal-quant-inference`):
+**Inference service** (`render.yaml` → `<inference-service>`):
 
 | Endpoint | Purpose |
 |---|---|

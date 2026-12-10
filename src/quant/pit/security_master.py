@@ -44,7 +44,7 @@ import pandas as pd
 SECURITY_MASTER_VERSION = "security-master-v3"
 FRENCH_BASE = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp"
 FRENCH_FILES = {"ff12": "Siccodes12.zip", "ff17": "Siccodes17.zip", "ff48": "Siccodes48.zip"}
-USER_AGENT = "FinSignal-research research@finsignal.app"
+USER_AGENT = "FinSignal Research (contact: research@finsignal.app)"
 EVIDENCE_TOLERANCE_DAYS = 400
 GAP_SPLIT_DAYS = 250
 

@@ -47,6 +47,7 @@ ROUTES: list[tuple[str, str | None]] = [
     ("/api/graph/expand?node=product:iphone&label=iPhone", None),
     ("/api/graph/workspace?symbols=AAPL,MSFT", None),
     ("/api/company/AAPL/record", None),
+    ("/api/company/AAPL/filings/search?q=supply+chain+risk", None),
     ("/api/screen?q=apple", None),
     ("/api/research/AAPL?fast=true", None),
     ("/api/agents/AAPL/validation", None),
@@ -62,10 +63,11 @@ ROUTES: list[tuple[str, str | None]] = [
 @pytest.fixture
 def client(offline_network, monkeypatch):
     api_module._macro_cache.clear()
-    from src.services import company_intelligence, graph_service
+    from src.services import company_intelligence, filings_search, graph_service
 
     company_intelligence.reset_for_tests()
     graph_service.reset_for_tests()
+    filings_search.reset_for_tests()
     # Keyed vendors count as configured, so they are actually asked (and fail)
     # rather than being skipped as "not configured".
     for name in ("POLYGON_API_KEY", "FINNHUB_API_KEY", "TWELVEDATA_API_KEY", "FMP_API_KEY",

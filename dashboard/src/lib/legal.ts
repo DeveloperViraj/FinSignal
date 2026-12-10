@@ -6,7 +6,7 @@
  * whenever the wording of either page changes, and only then.
  */
 
-export const LEGAL_LAST_UPDATED = '2026-10-25'
+export const LEGAL_LAST_UPDATED = '2026-12-10'
 
 export const REPOSITORY_URL = 'https://github.com/DeveloperViraj/FinSignal'
 

@@ -37,17 +37,17 @@ genuinely Clerk-signed token reaching the backend.
 
 | | |
 |---|---|
-| Repository | `github.com/DeveloperViraj/FinSignal` (product name: FinSignal) |
+| Repository | the upstream repository (product name: FinSignal) |
 | Branches | `main` (production) and `redesign/research-terminal` (working branch), kept equal; every push is a fast-forward |
 | Live identifiers | Read them, do not trust this file: `GET https://finsignal-opal.vercel.app/api/build` (Vercel commit and deployment id), `GET /api/health` on the private service with an identity token (Cloud Run commit and revision), `gcloud builds list` (Cloud Build) |
 | Chain at the commit that contains this file | GitHub `main` = Vercel production = Cloud Build source = Cloud Run revision `finsignal-api-poc-release-<7-char SHA of this commit>`. The backend image is built from the commit that carries this document so that it names itself; the verified values are in the report that closed the pass |
-| Production URL | `https://finsignal-opal.vercel.app` (`finsignal-opal.vercel.app` redirects to it). Vercel functions in `bom1` |
-| Cloud Run | project `finsignal-gcp-project`, `asia-south1`, service `finsignal-api-poc`, private (anonymous request → 403), min=max=1 instance, concurrency 1, runtime SA `finsignal-api-runtime`, build SA `finsignal-build` |
+| Production URL | `https://<upstream-site>.vercel.app` (`<old-site>.vercel.app` redirects to it). Vercel functions in `bom1` |
+| Cloud Run | project `<gcp-project>`, `asia-south1`, service `finsignal-api-poc`, private (anonymous request → 403), min=max=1 instance, concurrency 1, runtime SA `finsignal-api-runtime`, build SA `finsignal-build` |
 | Release procedure | `docs/CLOUD_RUN_DEPLOYMENT.md` (backend first, then push; warm the revision afterwards) |
-| Rollback | Backend: `gcloud run services update-traffic finsignal-api-poc --region asia-south1 --project finsignal-gcp-project --to-revisions=<rev>=100`, targets: the revision that served before the latest release (kept tagged and warm) or any earlier `finsignal-api-poc-release-<sha>` by name (cold start; see `CLOUD_RUN_DEPLOYMENT.md`). Frontend: Vercel instant rollback. CSP: set `CSP_MODE=report-only`, redeploy |
+| Rollback | Backend: `gcloud run services update-traffic finsignal-api-poc --region asia-south1 --project <gcp-project> --to-revisions=<rev>=100`, targets: the revision that served before the latest release (kept tagged and warm) or any earlier `finsignal-api-poc-release-<sha>` by name (cold start; see `CLOUD_RUN_DEPLOYMENT.md`). Frontend: Vercel instant rollback. CSP: set `CSP_MODE=report-only`, redeploy |
 | Render | Rollback target only, documented, not in the serving path. The keep-alive workflow was removed |
 
-### Commits of this pass (all authored and committed by `upstream-author`, no trailer)
+### Commits of this pass (all authored and committed by the upstream author, no trailer)
 
 | Commit | What |
 |---|---|

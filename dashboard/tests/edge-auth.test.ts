@@ -42,6 +42,9 @@ test('the public routes are unchanged and the report endpoint is among them', ()
   assert.deepEqual(entries, [
     '/', '/news', '/learn(.*)', '/terms', '/privacy', '/api/news(.*)', '/api/macro', '/api/build', '/api/csp-report',
     '/sign-in(.*)', '/sign-up(.*)', '/sitemap.xml', '/robots.txt',
+    // The link-preview cards, drawn from code (app/opengraph-image.tsx): a
+    // crawler fetches them signed out, and they have no extension to skip.
+    '/opengraph-image(.*)', '/twitter-image(.*)',
   ])
 })
 
