@@ -63,7 +63,7 @@ class WikidataVendor(VendorClient):
             # Wikimedia's User-Agent policy accepts a URL as the contact. The
             # address this used to name (research@finsignal.app) is not a
             # mailbox anyone was shown to own, so it was the wrong thing to send.
-            "User-Agent": "FinSignal research project (+https://github.com/iAakash1/miniAladdin)",
+            "User-Agent": "FinSignal research project (+https://github.com/DeveloperViraj/FinSignal)",
             "Accept": "application/sparql-results+json",
         }
 

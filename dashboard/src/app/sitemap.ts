@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 
 import { allTopics } from '@/lib/learn'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://finsignalterminal.vercel.app'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://finsignal-opal.vercel.app'
 
 /**
  * The pages a search engine may index: the ones the edge serves without signing in.

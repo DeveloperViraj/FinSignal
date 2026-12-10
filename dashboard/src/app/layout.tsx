@@ -11,7 +11,7 @@ import '@/styles/overdrive.css'
 import StateMeanings from '@/components/system/StateMeanings'
 import { THEME_COLOR, THEME_SCRIPT } from '@/lib/theme'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://finsignalterminal.vercel.app'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://finsignal-opal.vercel.app'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -27,7 +27,7 @@ const SECTIONS: LegalSection[] = [
         <p>
           FinSignal is an independently developed, experimental software and financial-research project. It is
           created and maintained by its project owner (the &ldquo;owner&rdquo;), who publishes its source code
-          at <a href={REPOSITORY_URL}>github.com/iAakash1/miniAladdin</a>. It is not offered by a bank, broker,
+          at <a href={REPOSITORY_URL}>github.com/DeveloperViraj/FinSignal</a>. It is not offered by a bank, broker,
           investment adviser or other financial institution.
         </p>
         <p>
@@ -266,7 +266,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         Questions about these Terms, intellectual-property concerns and security reports can be raised through the
-        project&rsquo;s repository at <a href={CONTACT_URL}>github.com/iAakash1/miniAladdin/issues</a>. Issues there
+        project&rsquo;s repository at <a href={CONTACT_URL}>github.com/DeveloperViraj/FinSignal/issues</a>. Issues there
         are public, so do not include personal or account details in one.
       </p>
     ),

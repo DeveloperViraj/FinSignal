@@ -678,7 +678,7 @@ class VendorClient:
         #: would never reach the cooldown on that counter alone.
         self._reply_failures = 0
         self._session = session or requests.Session()
-        self._session.headers.setdefault("User-Agent", "FinSignal/2.0 (+https://finsignalterminal.vercel.app)")
+        self._session.headers.setdefault("User-Agent", "FinSignal/2.0 (+https://finsignal-opal.vercel.app)")
         _INSTANCES.add(self)
 
     def _note_unreadable(self, operation: str, count: int) -> None:

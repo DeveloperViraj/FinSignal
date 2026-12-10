@@ -1,6 +1,6 @@
 # Final completion audit
 
-Audit date: 2026-09-18. Repository: `iAakash1/miniAladdin`.
+Audit date: 2026-09-18. Repository: the upstream repository.
 
 ## 2026-09-19 continuation result
 
@@ -201,10 +201,10 @@ SHAs and show `VERSION MISMATCH` when known values differ. The inference
 `/health` SHA is its service deployment revision, not the model artifact's
 training revision.
 
-Canonical public URL: `https://mini-aladding.vercel.app`.
+Canonical public URL: `https://<old-site>.vercel.app`.
 
 The canonical URL currently redirects to
-`https://finsignalterminal.vercel.app`. That proves the two domains are
+`https://<upstream-site>.vercel.app`. That proves the two domains are
 attached to the same public deployment path but also exposes Vercel
 project/alias drift. Keep the canonical URL in metadata and documentation;
 consolidate the domains in the existing Vercel project rather than creating a

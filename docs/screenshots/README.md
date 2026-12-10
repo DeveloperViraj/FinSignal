@@ -11,8 +11,8 @@ deployment**. None is a mockup, a local build, or a composite.
 | | |
 |---|---|
 | **Environment** | Production |
-| **Frontend** | `https://mini-aladding.vercel.app` (Vercel) |
-| **Backend** | `https://minialaddin-d8oe.onrender.com` (Render) |
+| **Frontend** | `https://<old-site>.vercel.app` (Vercel) |
+| **Backend** | `https://<backend>.onrender.com` (Render) |
 | **Deployed commit** | `61c732e` — reported by `/api/health` at capture time |
 | **Symbol** | AAPL |
 | **Captured** | 2026-08-25 |
@@ -75,7 +75,7 @@ DevTools Protocol:
 ```bash
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --user-data-dir=/tmp/omni_shot_profile --remote-debugging-port=9222 \
-  https://mini-aladding.vercel.app/company/AAPL
+  https://<old-site>.vercel.app/company/AAPL
 ```
 
 then `Page.captureScreenshot` with a clip rectangle taken from each

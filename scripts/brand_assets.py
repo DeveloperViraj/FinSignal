@@ -1,4 +1,4 @@
-"""Generate FinSignal's favicon, app icon and social-card images.
+"""Generate FinSignal's favicon and app icons.
 
 The mark is the one `dashboard/src/components/ui/Logo.tsx` draws: three
 ascending signal bars inside a rounded frame, on a 20-unit grid. This script
@@ -9,10 +9,11 @@ instead of hand-edited.
     python scripts/brand_assets.py
 
 Writes into dashboard/src/app/ (Next.js file-based metadata):
-    icon.svg, favicon.ico, apple-icon.png, opengraph-image.png, twitter-image.png
+    icon.svg, favicon.ico, apple-icon.png
 
-Needs Pillow. The social card uses the system sans-serif at generation time
-only; the output is a committed PNG, so nothing here runs in the build.
+Needs Pillow. The link-preview cards are not made here: they are drawn from
+code at build time (dashboard/src/app/opengraph-image.tsx), so their headline
+and address cannot fall out of step with the site the way a committed PNG did.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 APP = Path(__file__).resolve().parent.parent / "dashboard" / "src" / "app"
 
@@ -94,66 +95,12 @@ def write_icons() -> None:
     (APP / "icon.svg").write_text(svg)
 
 
-def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
-    candidates = (
-        "/System/Library/Fonts/SFNS.ttf",
-        "/System/Library/Fonts/Helvetica.ttc",
-        "/System/Library/Fonts/Supplemental/Arial.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    )
-    for path in candidates:
-        if Path(path).exists():
-            f = ImageFont.truetype(path, size)
-            if bold:
-                try:
-                    f.set_variation_by_name("Bold")
-                except Exception:  # noqa: BLE001 — static font: regular weight is fine
-                    pass
-            return f
-    return ImageFont.load_default()
-
-
-def write_social_card() -> None:
-    w, h = 1200, 630
-    img = Image.new("RGBA", (w * 1, h * 1), BG + (255,))
-    d = ImageDraw.Draw(img)
-
-    # quiet baseline grid, like the terminal's own rules
-    for gx in range(0, w, 60):
-        d.line([(gx, 0), (gx, h)], fill=RULE + (90,), width=1)
-    for gy in range(0, h, 60):
-        d.line([(0, gy), (w, gy)], fill=RULE + (90,), width=1)
-
-    mark = Image.new("RGBA", (w * 2, h * 2), (0, 0, 0, 0))
-    draw_mark(mark, 120 * 2, 150 * 2, 150 * 2)
-    mark = mark.resize((w, h), Image.LANCZOS)
-    img.alpha_composite(mark)
-
-    d.text((320, 150), "FinSignal", font=font(112, bold=True), fill=INK)
-    d.text((324, 292), "Evidence-grounded equity research", font=font(44), fill=INK_MUTED)
-
-    y = 410
-    for line in (
-        "Deterministic signals. Reconciled multi-provider evidence.",
-        "SEC primary sources. Grounded explanation that never decides.",
-    ):
-        d.text((124, y), line, font=font(32), fill=INK_MUTED)
-        y += 52
-    d.line([(124, 540), (1076, 540)], fill=RULE + (255,), width=2)
-    d.text((124, 560), "finsignalterminal.vercel.app", font=font(28), fill=ACCENT)
-
-    out = img.convert("RGB")
-    out.save(APP / "opengraph-image.png", optimize=True)
-    out.save(APP / "twitter-image.png", optimize=True)
-
-
 def main() -> int:
     if not APP.is_dir():
         print(f"missing {APP}", file=sys.stderr)
         return 1
     write_icons()
-    write_social_card()
-    for name in ("icon.svg", "favicon.ico", "apple-icon.png", "opengraph-image.png", "twitter-image.png"):
+    for name in ("icon.svg", "favicon.ico", "apple-icon.png"):
         print(f"{name:22} {(APP / name).stat().st_size:>8} bytes")
     return 0
 

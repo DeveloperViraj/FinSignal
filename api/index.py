@@ -118,7 +118,7 @@ ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
         "ALLOWED_ORIGINS",
-        "https://finsignalterminal.vercel.app,https://mini-aladding.vercel.app,http://localhost:3000",
+        "https://finsignal-opal.vercel.app,http://localhost:3000",
     ).split(",")
     if origin.strip()
 ]
@@ -2443,6 +2443,26 @@ def company_record(ticker: str):
     if not symbol or len(symbol) > 10 or not re.fullmatch(r"[A-Z][A-Z0-9.\-]*", symbol):
         raise HTTPException(status_code=400, detail="Invalid ticker symbol")
     return official_record.build(symbol)
+
+
+@app.get("/api/company/{ticker}/filings/search", tags=["research"])
+def company_filings_search(ticker: str, q: str = "", k: int = 6, answer: bool = True):
+    """Search the company's newest 10-K and 10-Q, and answer from them.
+
+    Passages are ranked by keyword relevance (BM25) over the filings' text, each
+    labelled with its form, filing date and "Item" section. When a language
+    model is configured, `answer` holds sentences that each cite the passages
+    they rest on, and any sentence citing nothing retrieved, or quoting a
+    number no cited passage contains, is dropped and counted. Without a model,
+    `answer.status` is `not_configured` and the passages are the result.
+    Context only; it never reaches the signal.
+    """
+    from src.services import filings_search
+
+    symbol = ticker.upper().strip()
+    if not symbol or len(symbol) > 10 or not re.fullmatch(r"[A-Z][A-Z0-9.\-]*", symbol):
+        raise HTTPException(status_code=400, detail="Invalid ticker symbol")
+    return filings_search.search(symbol, q, k=k, with_answer=answer)
 
 
 @app.get("/api/ml/capabilities", tags=["ml"])

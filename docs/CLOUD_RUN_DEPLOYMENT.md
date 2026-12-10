@@ -8,14 +8,14 @@ is proven end to end.
 
 | Resource | Value |
 |---|---|
-| Project | `finsignal-api-aakash-2026` (`797507035809`) |
+| Project | `<gcp-project>` (`797507035809`) |
 | Region | `asia-south1` |
 | Existing service | `finsignal-api-poc` |
-| Runtime identity | `finsignal-api-runtime@finsignal-api-aakash-2026.iam.gserviceaccount.com` |
-| Vercel bridge identity | `finsignal-vercel@finsignal-api-aakash-2026.iam.gserviceaccount.com` |
+| Runtime identity | `finsignal-api-runtime@<gcp-project>.iam.gserviceaccount.com` |
+| Vercel bridge identity | `finsignal-vercel@<gcp-project>.iam.gserviceaccount.com` |
 | Workload identity pool/provider | `vercel` / `vercel` |
-| Trusted issuer | `https://oidc.vercel.com/aakash-jawales-projects` |
-| Trusted Vercel subjects | project `mini-aladding`, environments `preview` and `production` only |
+| Trusted issuer | `https://oidc.vercel.com/<vercel-team>` |
+| Trusted Vercel subjects | project `<vercel-project>`, environments `preview` and `production` only |
 
 The bridge identity has service-level `run.invoker`; it has no project-wide
 application role and no downloaded key. The runtime identity receives
@@ -126,7 +126,7 @@ Before adding a reference, prove that its version exists without reading it:
 
 ```bash
 gcloud secrets versions list SECRET_NAME \
-  --project finsignal-api-aakash-2026 \
+  --project <gcp-project> \
   --filter='state=ENABLED' \
   --format='value(name)'
 ```
@@ -157,9 +157,9 @@ zero-traffic revision built from one commit:
 SHA=$(git rev-parse HEAD); SHORT=${SHA:0:7}
 git archive "$SHA" | tar -x -C "$BUILD_DIR" && cp "$BUILD_DIR/.dockerignore" "$BUILD_DIR/.gcloudignore"
 (cd "$BUILD_DIR" && gcloud builds submit --region asia-south1 \
-  --tag asia-south1-docker.pkg.dev/finsignal-api-aakash-2026/cloud-run-source-deploy/finsignal-api:$SHORT)
+  --tag asia-south1-docker.pkg.dev/<gcp-project>/cloud-run-source-deploy/finsignal-api:$SHORT)
 gcloud run deploy finsignal-api-poc --region asia-south1 \
-  --image asia-south1-docker.pkg.dev/finsignal-api-aakash-2026/cloud-run-source-deploy/finsignal-api@DIGEST \
+  --image asia-south1-docker.pkg.dev/<gcp-project>/cloud-run-source-deploy/finsignal-api@DIGEST \
   --no-traffic --tag redesign-$SHORT --revision-suffix redesign-$SHORT \
   --update-env-vars GIT_COMMIT=$SHA
 cd dashboard && vercel env update BACKEND_ORIGIN preview redesign/research-terminal \
@@ -206,12 +206,12 @@ Before changing `BACKEND_ORIGIN` in Vercel:
 7. Only then update Vercel's backend origin and retain Render for rollback.
 
 The configured provider uses Vercel's team issuer and allowed audience
-`https://vercel.com/aakash-jawales-projects`. Its principal bindings are exact
+`https://vercel.com/<vercel-team>`. Its principal bindings are exact
 subjects, not an `attribute.project` wildcard:
 
 ```text
-owner:aakash-jawales-projects:project:mini-aladding:environment:preview
-owner:aakash-jawales-projects:project:mini-aladding:environment:production
+owner:<vercel-team>:project:<vercel-project>:environment:preview
+owner:<vercel-team>:project:<vercel-project>:environment:production
 ```
 
 The bridge implementation is in `dashboard/src/app/api/[...path]/route.ts` and
@@ -234,7 +234,7 @@ wait for a `200`:
 
 ```bash
 curl -sS -o /dev/null -w '%{http_code}\n' --max-time 120 --retry 3 --retry-all-errors \
-  https://minialaddin-d8oe.onrender.com/api/health
+  https://<backend>.onrender.com/api/health
 ```
 
 The Render backend is not configured with the inference service's URL in this
@@ -253,7 +253,7 @@ systems decide that, and only one of them watches Git:
 
 | Tier | Source of truth | Triggered by | Identifies itself at |
 |---|---|---|---|
-| Frontend (Vercel project `mini-aladding`, root `dashboard`, production branch `main`) | the GitHub commit | a push to `main`; a CLI deploy carries **no** git metadata | `GET /api/build` (public) |
+| Frontend (Vercel project `<vercel-project>`, root `dashboard`, production branch `main`) | the GitHub commit | a push to `main`; a CLI deploy carries **no** git metadata | `GET /api/build` (public) |
 | Backend (Cloud Run service `finsignal-api-poc`, `asia-south1`) | the container image **and the traffic split** | a manual build and deploy; there are no Cloud Build triggers | `GET /api/health` (private; needs an identity token) |
 
 Pushing code to `main` updates the first and does nothing to the second. A new
@@ -271,13 +271,13 @@ mkdir -p /tmp/src-$SHA7 && git archive $SHA | tar -x -C /tmp/src-$SHA7   # track
 
 # Builds run as finsignal-build, not the default compute account (see
 # "Least privilege" below). A custom account needs the config file.
-gcloud builds submit /tmp/src-$SHA7 --project finsignal-api-aakash-2026 \
+gcloud builds submit /tmp/src-$SHA7 --project <gcp-project> \
   --config cloudbuild.yaml --substitutions _TAG=$SHA7 \
-  --service-account projects/finsignal-api-aakash-2026/serviceAccounts/finsignal-build@finsignal-api-aakash-2026.iam.gserviceaccount.com
+  --service-account projects/<gcp-project>/serviceAccounts/finsignal-build@<gcp-project>.iam.gserviceaccount.com
 
 # a revision that takes no traffic yet, tagged so it can be tested
-gcloud run deploy finsignal-api-poc --project finsignal-api-aakash-2026 --region asia-south1 \
-  --image asia-south1-docker.pkg.dev/finsignal-api-aakash-2026/cloud-run-source-deploy/finsignal-api@<digest> \
+gcloud run deploy finsignal-api-poc --project <gcp-project> --region asia-south1 \
+  --image asia-south1-docker.pkg.dev/<gcp-project>/cloud-run-source-deploy/finsignal-api@<digest> \
   --no-traffic --tag release-$SHA7 --revision-suffix release-$SHA7 \
   --min-instances 1 --update-env-vars GIT_COMMIT=$SHA
 ```
@@ -294,7 +294,7 @@ TOKEN=$(gcloud auth print-identity-token)
 curl -s -H "Authorization: Bearer $TOKEN" https://<tagged-or-service-url>/api/health
 #   "commit":   the Git SHA the image was built from
 #   "revision": Cloud Run's own revision name (K_REVISION)
-curl -s https://finsignalterminal.vercel.app/api/build
+curl -s https://finsignal-opal.vercel.app/api/build
 #   commit, ref, environment, deployment (Vercel id), built_at
 ```
 
@@ -319,7 +319,7 @@ The chain is only proven when all of these agree:
    the website shows which backend the website is really calling:
 
    ```bash
-   curl -s -D - -o /dev/null https://finsignalterminal.vercel.app/api/macro | grep -i '^x-backend'
+   curl -s -D - -o /dev/null https://finsignal-opal.vercel.app/api/macro | grep -i '^x-backend'
    #   x-backend-commit:   the SHA from step 3 (first 12 characters)
    #   x-backend-revision: finsignal-api-poc-release-<sha7>
    ```
@@ -359,7 +359,7 @@ frontend calling an older backend meets routes that do not exist.
 
 ```bash
 gcloud run services update-traffic finsignal-api-poc --region asia-south1 \
-  --project finsignal-api-aakash-2026 --to-revisions=finsignal-api-poc-release-$SHA7=100
+  --project <gcp-project> --to-revisions=finsignal-api-poc-release-$SHA7=100
 # rollback is the same command naming the previous revision
 ```
 
@@ -373,7 +373,7 @@ once, that was 13 s through Vercel. Make the first request yourself, before
 anyone else does:
 
 ```bash
-curl -s https://finsignalterminal.vercel.app/api/macro >/dev/null   # container, FRED cache, function
+curl -s https://finsignal-opal.vercel.app/api/macro >/dev/null   # container, FRED cache, function
 python3 scripts/smoke_cloud_run.py <service-url> <commit-prefix> <revision>
 ```
 
@@ -397,7 +397,7 @@ Remove only tags named `release-<sha>` that no origin uses:
 
 ```bash
 gcloud run services update-traffic finsignal-api-poc --region asia-south1 \
-  --project finsignal-api-aakash-2026 --remove-tags=release-<older-sha>,release-<older-sha>
+  --project <gcp-project> --remove-tags=release-<older-sha>,release-<older-sha>
 ```
 
 Rolling back to an untagged revision works the same way
@@ -418,7 +418,7 @@ query = urllib.parse.urlencode({
     'aggregation.crossSeriesReducer': 'REDUCE_SUM', 'aggregation.groupByFields': 'resource.labels.revision_name',
 })
 request = urllib.request.Request(
-    'https://monitoring.googleapis.com/v3/projects/finsignal-api-aakash-2026/timeSeries?' + query,
+    'https://monitoring.googleapis.com/v3/projects/<gcp-project>/timeSeries?' + query,
     headers={'Authorization': 'Bearer ' + token})
 for series in json.load(urllib.request.urlopen(request)).get('timeSeries', []):
     print(series['resource']['labels']['revision_name'], series['points'][0]['value'])
@@ -593,14 +593,14 @@ anything of value has been created since release.
 ```bash
 # 1. The secret (value generated locally, never printed or committed)
 python3 -c 'import secrets; print(secrets.token_urlsafe(48))' \
-  | gcloud secrets create alerts-scheduler-token --project finsignal-api-aakash-2026 \
+  | gcloud secrets create alerts-scheduler-token --project <gcp-project> \
       --replication-policy=automatic --data-file=-
-gcloud secrets add-iam-policy-binding alerts-scheduler-token --project finsignal-api-aakash-2026 \
-  --member serviceAccount:finsignal-api-runtime@finsignal-api-aakash-2026.iam.gserviceaccount.com \
+gcloud secrets add-iam-policy-binding alerts-scheduler-token --project <gcp-project> \
+  --member serviceAccount:finsignal-api-runtime@<gcp-project>.iam.gserviceaccount.com \
   --role roles/secretmanager.secretAccessor
 
 # 2. The backend reads it when an instance starts, so this makes a new revision
-gcloud run services update finsignal-api-poc --project finsignal-api-aakash-2026 --region asia-south1 \
+gcloud run services update finsignal-api-poc --project <gcp-project> --region asia-south1 \
   --update-secrets ALERTS_SCHEDULER_TOKEN=alerts-scheduler-token:latest
 ```
 
@@ -615,22 +615,22 @@ version, updating the job, then deploying a new revision.
 
 ```bash
 # 3. A dedicated caller identity with invoker on this one service
-gcloud iam service-accounts create finsignal-alerts-scheduler --project finsignal-api-aakash-2026
-gcloud run services add-iam-policy-binding finsignal-api-poc --project finsignal-api-aakash-2026 \
+gcloud iam service-accounts create finsignal-alerts-scheduler --project <gcp-project>
+gcloud run services add-iam-policy-binding finsignal-api-poc --project <gcp-project> \
   --region asia-south1 \
-  --member serviceAccount:finsignal-alerts-scheduler@finsignal-api-aakash-2026.iam.gserviceaccount.com \
+  --member serviceAccount:finsignal-alerts-scheduler@<gcp-project>.iam.gserviceaccount.com \
   --role roles/run.invoker
 
 # 4. The job. Create it paused, run it once by hand, then resume it.
 SERVICE_URL=https://finsignal-api-poc-saigcozo6q-el.a.run.app
-gcloud scheduler jobs create http finsignal-alerts-evaluate --project finsignal-api-aakash-2026 \
+gcloud scheduler jobs create http finsignal-alerts-evaluate --project <gcp-project> \
   --location asia-south1 --schedule '*/5 * * * *' --time-zone Etc/UTC \
   --uri "$SERVICE_URL/api/internal/alerts/evaluate" --http-method POST \
-  --oidc-service-account-email finsignal-alerts-scheduler@finsignal-api-aakash-2026.iam.gserviceaccount.com \
+  --oidc-service-account-email finsignal-alerts-scheduler@<gcp-project>.iam.gserviceaccount.com \
   --oidc-token-audience "$SERVICE_URL" \
-  --headers "X-Scheduler-Token=$(gcloud secrets versions access latest --secret alerts-scheduler-token --project finsignal-api-aakash-2026)" \
+  --headers "X-Scheduler-Token=$(gcloud secrets versions access latest --secret alerts-scheduler-token --project <gcp-project>)" \
   --attempt-deadline 300s
-gcloud scheduler jobs pause finsignal-alerts-evaluate --project finsignal-api-aakash-2026 --location asia-south1
+gcloud scheduler jobs pause finsignal-alerts-evaluate --project <gcp-project> --location asia-south1
 ```
 
 The five-minute cadence is a recommendation, not a requirement of the code. The

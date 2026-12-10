@@ -13,7 +13,7 @@ before acting. Results:
 
 | Claim | Verdict | Evidence |
 |---|---|---|
-| "Live site returns 404 / no deployment" | **False** | `https://mini-aladding.vercel.app/api/news` served live JSON (168 articles) at 2026-07-02 18:44 UTC, after the `vercel --prod` deploy logged `✓ Ready`. |
+| "Live site returns 404 / no deployment" | **False** | `https://<old-site>.vercel.app/api/news` served live JSON (168 articles) at 2026-07-02 18:44 UTC, after the `vercel --prod` deploy logged `✓ Ready`. |
 | "Seven overlapping deployment docs at root (DEMO_MODE.md, QUICK_DEPLOY.md, …)" | **False** | None of the seven files exist anywhere in the repo (`find` across all folders). Root has one `README.md`. |
 | "README references a vercel.json that doesn't exist" | **True** | `README.md` ("Vercel auto-detects the `vercel.json` configuration") — no such file in the repo. Deployment is actually configured in the Vercel/Railway dashboards. |
 | "A live FRED key is reachable in git history" | **No live key found** | 16 commits across all refs; `git log --all -p` and a full blob scan (`git cat-file --batch`) matched zero key-shaped strings (`fred… [0-9a-f]{20,}`, `sk-…`, `sk_live_…`, `rzp_live_…`, `AIza…`, `ghp_…`). History was squashed to an orphan root (`6d068c4`) during a prior cleanup and the FRED key was rotated then. GitHub's cache may retain pre-squash blobs, but the key they contain is the rotated, dead one. Defense-in-depth still added (see fixes). |
@@ -98,7 +98,7 @@ endpoint-level concurrency fix; full fix (wrapping fredapi in a session with
 timeout) noted as follow-up.
 
 **M4 — Railway origin is publicly callable, unauthenticated** — deployment
-The Next.js proxy adds Clerk gating, but `minialaddin-production.up.railway.app`
+The Next.js proxy adds Clerk gating, but `<backend>.up.railway.app`
 answers anyone, so free-tier FRED/AV/NewsAPI quotas can be drained directly.
 Acceptable for a portfolio project; documented with a recommended shared-secret
 proxy header as follow-up (not implemented — would break direct local dev).

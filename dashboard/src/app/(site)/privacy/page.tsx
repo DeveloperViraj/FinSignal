@@ -143,7 +143,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         Raise privacy questions and requests through the project&rsquo;s repository
-        at <a href={CONTACT_URL}>github.com/iAakash1/miniAladdin/issues</a>. Issues there are public: describe your
+        at <a href={CONTACT_URL}>github.com/DeveloperViraj/FinSignal/issues</a>. Issues there are public: describe your
         request without including your email address or other personal details, and the owner will arrange a private
         way to confirm it is yours.
       </p>

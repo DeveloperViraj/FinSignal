@@ -23,7 +23,7 @@ const COLUMNS = [
   {
     heading: 'Company',
     links: [
-      { href: 'https://github.com/iAakash1/miniAladdin', label: 'GitHub', external: true },
+      { href: 'https://github.com/DeveloperViraj/FinSignal', label: 'GitHub', external: true },
       { href: '/sign-in', label: 'Sign in' },
       { href: '/sign-up', label: 'Create account' },
     ],

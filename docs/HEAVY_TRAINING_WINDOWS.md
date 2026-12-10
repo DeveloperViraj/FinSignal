@@ -96,8 +96,8 @@ first — the worker will refuse to run rather than quietly use the CPU.
 ## 4. Repository
 
 ```bat
-git clone https://github.com/iAakash1/miniAladdin
-cd miniAladdin
+git clone https://github.com/DeveloperViraj/FinSignal
+cd FinSignal
 git checkout <EXPERIMENT_COMMIT>
 ```
 

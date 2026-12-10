@@ -2,7 +2,7 @@
 
 Status: remediated in code; production verification pending deployment
 
-Service: `miniAladdin` (URL slug `minialaddin-d8oe`)
+Service: `FinSignal` (URL slug `<backend>`)
 
 Incident time: 2026-09-20 21:46:34 IST / 16:16:34 UTC
 
@@ -22,7 +22,7 @@ uvicorn api.index:app --host 0.0.0.0 --port $PORT
 
 There is no `--workers` flag and the observed process was a single Python
 process. The tracked `render.yaml` declares only
-`minialaddin-quant-inference`; it does not configure this primary backend.
+`<inference-service>`; it does not configure this primary backend.
 Creating another service is not a repair for that drift.
 
 The last completed application work before the old process disappeared was a

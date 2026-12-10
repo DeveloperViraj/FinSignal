@@ -19,7 +19,7 @@ This is not a mistake in the repository and not something it can fix. A Clerk
 
 1. a **custom domain the owner controls** - Clerk does not issue production
    instances for `*.vercel.app`, and the site is served from
-   `finsignalterminal.vercel.app`;
+   `finsignal-opal.vercel.app`;
 2. **DNS records** for that domain (a CNAME for the Frontend API host, and for
    the account portal and email), added at the registrar;
 3. the **owner's Clerk dashboard**, to create the production instance, configure

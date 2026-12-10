@@ -19,7 +19,7 @@ advice, and nothing in it is a claim of compliance.
 
 | Claim | Checked against |
 |---|---|
-| Independent, experimental project of its owner; source at github.com/iAakash1/miniAladdin | the public repository |
+| Independent, experimental project of its owner; source at github.com/DeveloperViraj/FinSignal | the public repository |
 | Not a bank, broker or adviser; does not execute trades; paper trading is simulated | `src/broker/alpaca_paper.py` can reach only `paper-api.alpaca.markets` |
 | Signals come from a deterministic engine; AI models write explanations only | scoring and narrative pipeline (`src/scoring`, `src/services/narrative_pipeline.py`) |
 | Earlier versions shipped with the MIT License | commit `2fee22c` ("remove unused MIT license") |

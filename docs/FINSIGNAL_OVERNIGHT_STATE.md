@@ -37,17 +37,17 @@ genuinely Clerk-signed token reaching the backend.
 
 | | |
 |---|---|
-| Repository | `github.com/iAakash1/miniAladdin` (product name: FinSignal) |
+| Repository | the upstream repository (product name: FinSignal) |
 | Branches | `main` (production) and `redesign/research-terminal` (working branch), kept equal; every push is a fast-forward |
-| Live identifiers | Read them, do not trust this file: `GET https://finsignalterminal.vercel.app/api/build` (Vercel commit and deployment id), `GET /api/health` on the private service with an identity token (Cloud Run commit and revision), `gcloud builds list` (Cloud Build) |
+| Live identifiers | Read them, do not trust this file: `GET https://finsignal-opal.vercel.app/api/build` (Vercel commit and deployment id), `GET /api/health` on the private service with an identity token (Cloud Run commit and revision), `gcloud builds list` (Cloud Build) |
 | Chain at the commit that contains this file | GitHub `main` = Vercel production = Cloud Build source = Cloud Run revision `finsignal-api-poc-release-<7-char SHA of this commit>`. The backend image is built from the commit that carries this document so that it names itself; the verified values are in the report that closed the pass |
-| Production URL | `https://finsignalterminal.vercel.app` (`mini-aladding.vercel.app` redirects to it). Vercel functions in `bom1` |
-| Cloud Run | project `finsignal-api-aakash-2026`, `asia-south1`, service `finsignal-api-poc`, private (anonymous request → 403), min=max=1 instance, concurrency 1, runtime SA `finsignal-api-runtime`, build SA `finsignal-build` |
+| Production URL | `https://<upstream-site>.vercel.app` (`<old-site>.vercel.app` redirects to it). Vercel functions in `bom1` |
+| Cloud Run | project `<gcp-project>`, `asia-south1`, service `finsignal-api-poc`, private (anonymous request → 403), min=max=1 instance, concurrency 1, runtime SA `finsignal-api-runtime`, build SA `finsignal-build` |
 | Release procedure | `docs/CLOUD_RUN_DEPLOYMENT.md` (backend first, then push; warm the revision afterwards) |
-| Rollback | Backend: `gcloud run services update-traffic finsignal-api-poc --region asia-south1 --project finsignal-api-aakash-2026 --to-revisions=<rev>=100`, targets: the revision that served before the latest release (kept tagged and warm) or any earlier `finsignal-api-poc-release-<sha>` by name (cold start; see `CLOUD_RUN_DEPLOYMENT.md`). Frontend: Vercel instant rollback. CSP: set `CSP_MODE=report-only`, redeploy |
+| Rollback | Backend: `gcloud run services update-traffic finsignal-api-poc --region asia-south1 --project <gcp-project> --to-revisions=<rev>=100`, targets: the revision that served before the latest release (kept tagged and warm) or any earlier `finsignal-api-poc-release-<sha>` by name (cold start; see `CLOUD_RUN_DEPLOYMENT.md`). Frontend: Vercel instant rollback. CSP: set `CSP_MODE=report-only`, redeploy |
 | Render | Rollback target only, documented, not in the serving path. The keep-alive workflow was removed |
 
-### Commits of this pass (all authored and committed by `iAakash1`, no trailer)
+### Commits of this pass (all authored and committed by the upstream author, no trailer)
 
 | Commit | What |
 |---|---|
@@ -96,7 +96,7 @@ production's `BACKEND_ORIGIN` was the pinned tag `candidate-fast-601fb7f` (backe
 the website called that build while releases moved the service's traffic elsewhere. Found when a cleanup removed that
 tag (about 55 minutes, 16:37 to 17:32 UTC, of Google 404 pages for every backend call from the website, then restored).
 Production's origin is now the service URL, and every backend response carries `X-Backend-Commit` and
-`X-Backend-Revision`; `curl -s -D - -o /dev/null https://finsignalterminal.vercel.app/api/macro | grep -i '^x-backend'` is
+`X-Backend-Revision`; `curl -s -D - -o /dev/null https://finsignal-opal.vercel.app/api/macro | grep -i '^x-backend'` is
 the check that describes the website. Preview deployments still default to the old tag (owner decision 6).
 
 **Google Cloud.** Measured from Cloud Monitoring: ten revisions each held an always-on instance (nine idle behind a
@@ -142,7 +142,7 @@ Fingerprint prefixes (sha256), re-hashed before and after this pass and after ev
 ## Resume checklist
 
 1. `git status --short --branch`, `git rev-parse HEAD`, `git ls-remote origin refs/heads/main`.
-2. `curl https://finsignalterminal.vercel.app/api/build` and compare to the Vercel deployment record.
+2. `curl https://finsignal-opal.vercel.app/api/build` and compare to the Vercel deployment record.
 3. `gcloud run services describe finsignal-api-poc` (traffic, revision) and `python3 scripts/smoke_cloud_run.py <service-url> <commit-prefix> <revision>`.
 4. Re-hash the three EXP-007 files and compare to the prefixes above.
 5. From `dashboard/`: `node --import tsx --test tests/*.test.ts`, `npx tsc --noEmit`, `npm run lint`, `npm run build`.

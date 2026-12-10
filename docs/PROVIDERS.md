@@ -161,7 +161,7 @@ vendors from a page any signed-in user can open would spend shared quota.
 ## Configuration
 
 Credentials live on the backend only (Secret Manager bindings on Cloud Run,
-`miniAladdin/.env` locally). The frontend never receives a vendor key; the
+`FinSignal/.env` locally). The frontend never receives a vendor key; the
 registry carries each variable's **name** and whether it is set, never its
 value.
 
@@ -174,8 +174,8 @@ value.
 | `PROVIDER_HEALTH_WINDOW_SECONDS` | `base.py` | 21600 (6 h) |
 | `PROVIDER_<NAME>_RPM` | `base.py` | The adapter's `DEFAULT_RPM` |
 
-To test one integration locally: set its variable in `miniAladdin/.env`, start
-the API from `miniAladdin/` with `.venv/bin/uvicorn api.index:app --port 8000`,
+To test one integration locally: set its variable in `FinSignal/.env`, start
+the API from `FinSignal/` with `.venv/bin/uvicorn api.index:app --port 8000`,
 make a request that uses it, and read `/api/providers/registry` — the vendor's
 `recent` calls show the outcome. Unit tests never call real vendors (`tests/test_provider_catalog.py`
 uses mocked sessions); `tests/test_live_smoke.py` is separate and opt-in.

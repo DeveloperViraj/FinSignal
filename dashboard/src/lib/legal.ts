@@ -6,9 +6,9 @@
  * whenever the wording of either page changes, and only then.
  */
 
-export const LEGAL_LAST_UPDATED = '2026-10-25'
+export const LEGAL_LAST_UPDATED = '2026-12-10'
 
-export const REPOSITORY_URL = 'https://github.com/iAakash1/miniAladdin'
+export const REPOSITORY_URL = 'https://github.com/DeveloperViraj/FinSignal'
 
 /** The only contact channel the project has published. Issues are public. */
 export const CONTACT_URL = `${REPOSITORY_URL}/issues`

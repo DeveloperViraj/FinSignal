@@ -10,7 +10,7 @@
 Captured from `next dev` on `localhost:3000` against the FastAPI backend on
 `127.0.0.1:8000`, reading the real experiment artifacts in `experiments/`.
 
-These are **not** production captures. `mini-aladding.vercel.app` serves the
+These are **not** production captures. `<old-site>.vercel.app` serves the
 frontend, but this build of `/quant` has not been deployed and verified there at
 the time of capture, and the page is behind Clerk auth — signing in from a script
 would mean handling the owner's credentials, which is not done. Production

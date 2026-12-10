@@ -16,8 +16,8 @@ second backend or inference service to apply these settings.
 
 | Service | Purpose | Source | Start command |
 |---|---|---|---|
-| `miniAladdin` (`minialaddin-d8oe` URL slug) | Primary FastAPI backend | repository root | `uvicorn api.index:app --host 0.0.0.0 --port $PORT` |
-| `minialaddin-quant-inference` | Read-only EXP-006 research inference | `render.yaml` | `uvicorn services.inference.app:app --host 0.0.0.0 --port $PORT` |
+| `FinSignal` (`<backend>` URL slug) | Primary FastAPI backend | repository root | `uvicorn api.index:app --host 0.0.0.0 --port $PORT` |
+| `<inference-service>` | Read-only EXP-006 research inference | `render.yaml` | `uvicorn services.inference.app:app --host 0.0.0.0 --port $PORT` |
 
 `render.yaml` declares only the existing inference service. The primary
 backend remains configured in the Render dashboard; adding it to the blueprint
@@ -33,7 +33,7 @@ Required platform and identity:
 | Name | Purpose |
 |---|---|
 | `APP_ENV` | Set to `production` so fail-closed production checks engage. |
-| `ALLOWED_ORIGINS` | Comma-separated frontend origins. Include `https://mini-aladding.vercel.app` and the active Vercel alias while the alias redirect exists. |
+| `ALLOWED_ORIGINS` | Comma-separated frontend origins. Include `https://<old-site>.vercel.app` and the active Vercel alias while the alias redirect exists. |
 | `CLERK_ISSUER` | Clerk token issuer. |
 | `CLERK_JWKS_URL` | Clerk signing-key endpoint. |
 | `SUPABASE_URL` | Persistence project URL. |
@@ -105,7 +105,7 @@ commit in `/model`.
 ## Frontend hand-off
 
 Vercel should set `BACKEND_ORIGIN` to the primary Render backend and
-`NEXT_PUBLIC_SITE_URL` to the canonical `https://mini-aladding.vercel.app`.
+`NEXT_PUBLIC_SITE_URL` to the canonical `https://<old-site>.vercel.app`.
 `VERCEL_GIT_COMMIT_SHA` is copied at build time into the non-secret frontend
 build diagnostic. The Operations page compares that SHA with the backend and
 inference SHAs and displays `VERSION MISMATCH` when known revisions differ.

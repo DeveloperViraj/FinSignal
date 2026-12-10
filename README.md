@@ -6,7 +6,7 @@ than overwritten**, their disagreements and failures are **preserved as
 evidence**, and every number on screen can be traced back to the source and the
 moment it became available.
 
-**Live:** [finsignalterminal.vercel.app](https://finsignalterminal.vercel.app)
+**Live:** [finsignal-opal.vercel.app](https://finsignal-opal.vercel.app)
 
 ![FinSignal landing page](docs/design/nocturne-landing.png)
 
@@ -372,6 +372,33 @@ and was refiled a year later.
 Six guards now hold that line, each with a test: full period not end-alone,
 matching units, same form family, instant vs flow never mixed, repeated values
 are confirmation not change, and a 0.5% noise floor.
+
+### Search the filings (retrieval-augmented answers)
+
+The Filings tab on a company page takes a question — *"What are the biggest
+risks?"*, *"What drove revenue?"* — and searches that company's newest 10-K
+and 10-Q (`src/services/filings_search.py`):
+
+1. **Retrieve.** The primary documents come from EDGAR, keyless. Each is
+   reduced to text, split at its "Item" headings and named by the form's own
+   item titles (Item 1A — Risk Factors, Item 7 — Management's Discussion and
+   Analysis), then cut into passages of a paragraph or three. Passages are
+   ranked by BM25 keyword relevance: no embedding model to host or pay for,
+   and the same question over the same filings returns the same passages.
+2. **Generate, when a model is configured.** With `GROQ_API_KEY` or
+   `DEEPSEEK_API_KEY` set, the top passages go to the model, which answers in
+   sentences that each cite the passages they rest on. Every sentence is
+   checked: it must cite a passage that was retrieved, and every number in it
+   must appear in a passage it cites. A sentence that fails is dropped and
+   counted, never shown. Without a key the passages are the answer, and the
+   page says so.
+
+Passages are quoted filing text and reach the model as data under a system
+rule, never as instructions. An index covers a company's two newest reports
+and is kept for the last few companies searched; the HTML is streamed through
+the parser rather than built into a tree, so a 13 MB bank 10-K stays within a
+free instance's memory. Like the official record, none of it reaches the
+signal.
 
 ## Portfolio intelligence
 
@@ -1022,6 +1049,7 @@ Opt-in live smoke tests: `FINSIGNAL_LIVE_TESTS=1 python -m pytest tests/test_liv
 | `GET /api/quotes?symbols=` | Batch watchlist quotes (≤25; per-symbol failure isolation) |
 | `GET /api/screen?q=` | Ticker/company/theme search — thematic queries are web-grounded and symbol-validated |
 | `GET /api/memo/{ticker}` | Evidence-cited investment memo on top of research |
+| `GET /api/company/{ticker}/filings/search?q=` | Passages from the newest 10-K and 10-Q ranked against a question, each with form, date and Item section; a cited, number-checked answer when a model is configured |
 | `GET /api/backtest/{ticker}` | Walk-forward validation (see Validation above) |
 | `GET /api/providers/health` | Vendor success %, latency, cooldowns, cache + dedupe stats |
 | `GET /api/ml/capabilities` | What the ML layer can answer, with a reason and a remediation when it cannot |

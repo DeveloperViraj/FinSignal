@@ -60,10 +60,11 @@ def request(probe: Probe, token: Optional[str]) -> tuple[int, dict[str, Any] | s
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--backend", default="https://minialaddin-d8oe.onrender.com")
-    parser.add_argument("--frontend", default="https://finsignalterminal.vercel.app")
+    parser.add_argument("--backend", default="https://finsignal-api-r2vb.onrender.com")
+    parser.add_argument("--frontend", default="https://finsignal-opal.vercel.app")
     parser.add_argument(
-        "--inference", default="https://minialaddin-quant-inference.onrender.com"
+        "--inference", default="",
+        help="the separate inference service, when one is deployed"
     )
     args = parser.parse_args()
     token = os.getenv("CLERK_SMOKE_TOKEN")
@@ -87,8 +88,9 @@ def main() -> int:
             timeout_seconds=180,
         ),
         Probe("frontend build", args.frontend, "/api/build"),
-        Probe("inference health", args.inference, "/health"),
     ]
+    if args.inference:
+        probes.append(Probe("inference health", args.inference, "/health"))
     if token:
         probes.extend([
             Probe("paper access", args.backend, "/api/paper/access", authenticated=True),
